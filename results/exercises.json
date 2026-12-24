@@ -1,0 +1,98 @@
+{
+  "logistic: all features": {
+    "auc": 0.745,
+    "average_precision": 0.457
+  },
+  "logistic: without code shape": {
+    "auc": 0.748,
+    "average_precision": 0.381,
+    "change_95": [
+      -0.143,
+      0.004
+    ]
+  },
+  "logistic: without untested lines": {
+    "auc": 0.748,
+    "average_precision": 0.458,
+    "change_95": [
+      -0.014,
+      0.013
+    ]
+  },
+  "logistic: without errors and slowness": {
+    "auc": 0.724,
+    "average_precision": 0.395,
+    "change_95": [
+      -0.133,
+      0.012
+    ]
+  },
+  "logistic: without disagreement": {
+    "auc": 0.649,
+    "average_precision": 0.352,
+    "change_95": [
+      -0.158,
+      -0.045
+    ]
+  },
+  "logistic: plus relative length": {
+    "auc": 0.743,
+    "average_precision": 0.452,
+    "change_95": [
+      -0.012,
+      -0.0
+    ]
+  },
+  "logistic: random split (unfair)": {
+    "auc": 0.806,
+    "average_precision": 0.528
+  },
+  "boosting: all features": {
+    "auc": 0.711,
+    "average_precision": 0.438
+  },
+  "boosting: without code shape": {
+    "auc": 0.713,
+    "average_precision": 0.421,
+    "change_95": [
+      -0.071,
+      0.036
+    ]
+  },
+  "boosting: without untested lines": {
+    "auc": 0.742,
+    "average_precision": 0.433,
+    "change_95": [
+      -0.04,
+      0.046
+    ]
+  },
+  "boosting: without errors and slowness": {
+    "auc": 0.684,
+    "average_precision": 0.325,
+    "change_95": [
+      -0.213,
+      0.017
+    ]
+  },
+  "boosting: without disagreement": {
+    "auc": 0.586,
+    "average_precision": 0.36,
+    "change_95": [
+      -0.146,
+      -0.011
+    ]
+  },
+  "boosting: plus relative length": {
+    "auc": 0.713,
+    "average_precision": 0.433,
+    "change_95": [
+      -0.024,
+      0.009
+    ]
+  },
+  "boosting: random split (unfair)": {
+    "auc": 0.931,
+    "average_precision": 0.75
+  }
+}

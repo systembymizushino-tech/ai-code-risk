@@ -1,0 +1,32 @@
+{
+  "tried": {
+    "chatgpt": 9720,
+    "starcoder": 9720,
+    "codegen-16b": 9720,
+    "codegen-6b": 9720,
+    "vicuna-13b": 9720,
+    "santacoder": 9720,
+    "codegen2-7b": 9720,
+    "incoder-6b": 9720
+  },
+  "passed_public": {
+    "chatgpt": 6801,
+    "codegen-16b": 2280,
+    "codegen-6b": 1977,
+    "codegen2-7b": 1176,
+    "incoder-6b": 862,
+    "santacoder": 1385,
+    "starcoder": 2394,
+    "vicuna-13b": 1306
+  },
+  "wrong": {
+    "chatgpt": 488,
+    "codegen-16b": 333,
+    "codegen-6b": 290,
+    "codegen2-7b": 153,
+    "incoder-6b": 169,
+    "santacoder": 211,
+    "starcoder": 343,
+    "vicuna-13b": 174
+  }
+}

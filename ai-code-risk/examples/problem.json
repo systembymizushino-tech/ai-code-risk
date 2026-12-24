@@ -1,0 +1,1 @@
+{"entry": "median", "tests": [{"args": [[3, 1, 2]], "expected": 2}, {"args": [[5]], "expected": 5}]}

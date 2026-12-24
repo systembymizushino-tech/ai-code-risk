@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI code risk checker</title>
+<style>
+  :root { color-scheme: light dark; --ink: #20242c; --soft: #5c6470; --line: #d3d8df; --page: #fff; --accent: #2b4fa8; --bad: #a3261f; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e9ecf1; --soft: #a3acb8; --line: #3a424e; --page: #15181e; --accent: #93b0f5; --bad: #f19a93; } }
+  * { box-sizing: border-box; } body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .25rem; } p { margin: 0 0 1rem; } .soft { color: var(--soft); }
+  label { display: block; font-weight: 600; margin: 1rem 0 .25rem; }
+  input, textarea { width: 100%; font: .9rem/1.45 ui-monospace, Consolas, monospace; padding: .6rem; border: 1px solid var(--soft); border-radius: 6px; background: transparent; color: inherit; }
+  textarea { resize: vertical; } button { font: 600 1rem system-ui; padding: .65rem 1.1rem; margin-top: 1rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--page); cursor: pointer; }
+  button:disabled { opacity: .6; } :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #report { margin: 1.5rem 0 0; } ol { padding: 0; list-style: none; margin: .5rem 0 0; } li { border-top: 1px solid var(--line); padding: .9rem 0; }
+  strong { font-variant-numeric: tabular-nums; } .bad { color: var(--bad); } code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body><main>
+  <h1>AI code risk checker</h1>
+  <p class="soft">Paste several AI solutions to the same problem. It finds the ones most likely to be wrong even though they pass your tests.</p>
+  <form id="form">
+    <label for="entry">Function name</label><input id="entry" value="median" required>
+    <label for="tests">Your tests (JSON)</label><textarea id="tests" rows="4">[{"args": [[3, 1, 2]], "expected": 2},
+ {"args": [[5]], "expected": 5}]</textarea>
+    <label for="solutions">Solutions, separated by a line with ---</label>
+    <textarea id="solutions" rows="16">def median(l):
+    l = sorted(l)
+    n = len(l)
+    if n % 2:
+        return l[n // 2]
+    return (l[n // 2 - 1] + l[n // 2]) / 2
+---
+def median(l):
+    return sorted(l)[len(l) // 2]
+---
+import statistics
+def median(l):
+    return statistics.median(l)
+---
+def median(l):
+    l = sorted(l)
+    m = len(l) // 2
+    return l[m] if len(l) % 2 else (l[m - 1] + l[m]) / 2</textarea>
+    <button id="go">Check solutions</button>
+  </form>
+  <p id="report" role="status"></p><ol id="results"></ol>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const add = (li, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; li.append(e); return e; };
+$('form').onsubmit = async e => {
+  e.preventDefault(); $('go').disabled = true; $('results').replaceChildren(); $('report').textContent = 'Running the solutions…';
+  try {
+    let tests; try { tests = JSON.parse($('tests').value); } catch { throw new Error('The tests are not valid JSON.'); }
+    const solutions = $('solutions').value.split(/^---\s*$/m).map(s => s.trim()).filter(Boolean);
+    const r = await fetch('/checks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entry: $('entry').value.trim(), tests, solutions }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : d.detail.map(x => `${x.loc.slice(1).join(' ')}: ${x.msg}`).join('; '));
+    let c; do { await new Promise(f => setTimeout(f, 300)); c = await (await fetch('/checks/' + d.id)).json(); } while (c.status === 'waiting' || c.status === 'running');
+    if (c.status === 'failed') throw new Error(c.result);
+    const rows = c.result.map((x, i) => ({ ...x, n: i + 1 })).sort((a, b) => (b.risk ?? 2) - (a.risk ?? 2));
+    $('report').textContent = 'Riskiest first. The risk is an estimate, not a verdict.';
+    for (const x of rows) {
+      const li = document.createElement('li');
+      if (x.status !== 'passes') { add(li, 'strong', `Solution ${x.n} ${x.status}: `, 'bad'); add(li, 'code', x.detail); }
+      else {
+        add(li, 'strong', `Solution ${x.n}: ${Math.round(x.risk * 100)}% risk`);
+        add(li, 'div', x.peers ? `Behaves exactly like ${x.behaves_like} of the ${x.peers} others.` : 'Add more solutions to compare it with.', 'soft');
+        if (x.look_at) { const p = add(li, 'div', `Check by hand, because ${x.look_at_disagreeing} other${x.look_at_disagreeing > 1 ? 's' : ''} disagree${x.look_at_disagreeing > 1 ? '' : 's'}: `); add(p, 'code', x.look_at); }
+        if (x.lines_never_tested.length) add(li, 'div', `Lines your tests never run: ${x.lines_never_tested.join(', ')}`);
+        if (x.slow_inputs) add(li, 'div', `Too slow on ${x.slow_inputs} new input${x.slow_inputs > 1 ? 's' : ''}.`);
+      }
+      $('results').append(li);
+    }
+  } catch (err) { $('report').textContent = err.message; }
+  $('go').disabled = false;
+};
+</script>
+</body></html>
